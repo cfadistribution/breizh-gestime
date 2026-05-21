@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Breizh GesTime</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GesTime">
+<meta name="application-name" content="GesTime">
+<meta name="theme-color" content="#161b22">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c2230;--border:#30363d;
+  --text:#e6edf3;--text2:#8b949e;--green:#3fb950;--orange:#f0883e;
+  --red:#f85149;--blue:#58a6ff;--purple:#bc8cff;--yellow:#e3b341;
+}
+body{font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 14px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;gap:10px}
+.logo{font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-0.03em;display:flex;align-items:baseline;gap:6px;white-space:nowrap;flex-shrink:0}
+.logo-breizh{font-size:1.2rem;color:var(--text)}
+.logo-sep{color:var(--border);font-size:0.9rem;font-weight:400}
+.logo-gest{font-size:0.85rem;color:var(--blue);font-weight:600}
+.clock-live{font-size:0.9rem;color:var(--blue);font-weight:500;flex-shrink:0}
+.header-btns{display:flex;gap:6px;flex-shrink:0}
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;gap:0;overflow-x:auto}
+.nav-btn{background:none;border:none;color:var(--text2);padding:12px 16px;cursor:pointer;font-family:'DM Mono',monospace;font-size:0.82rem;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.main{padding:20px;max-width:1200px;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px}
+.card-title{font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat-val{font-family:'DM Mono',monospace;font-weight:500;font-size:1.9rem;line-height:1;letter-spacing:-0.02em}
+.stat-lbl{font-size:0.76rem;color:var(--text2);margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:0.82rem;font-weight:500;transition:all .2s}
+.btn-primary{background:var(--blue);color:#0d1117}
+.btn-primary:hover{background:#79c0ff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--text2)}
+.btn-edit{background:none;border:1px solid var(--border);color:var(--text2);width:26px;height:26px;border-radius:5px;cursor:pointer;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.btn-edit:hover{border-color:var(--blue);color:var(--blue)}
+.btn-del{background:none;border:1px solid var(--border);color:var(--text2);width:26px;height:26px;border-radius:5px;cursor:pointer;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.btn-del:hover{border-color:var(--red);color:var(--red)}
+.punch-zone{text-align:center;padding:32px 16px}
+.punch-time{font-family:'Syne',sans-serif;font-weight:800;font-size:3.5rem;color:var(--text);letter-spacing:-0.04em;line-height:1;margin-bottom:6px}
+.punch-date{color:var(--text2);margin-bottom:28px;font-size:0.85rem}
+.btn-punch{width:130px;height:130px;border-radius:50%;border:3px solid;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0 auto;gap:3px}
+.btn-punch.in{background:rgba(63,185,80,.1);border-color:var(--green);color:var(--green)}
+.btn-punch.in:hover{background:rgba(63,185,80,.2);transform:scale(1.05)}
+.btn-punch.out{background:rgba(240,136,62,.1);border-color:var(--orange);color:var(--orange)}
+.btn-punch.out:hover{background:rgba(240,136,62,.2);transform:scale(1.05)}
+table{width:100%;border-collapse:collapse;font-size:0.83rem}
+th{text-align:left;padding:7px 10px;color:var(--text2);border-bottom:1px solid var(--border);font-weight:500;font-size:0.74rem;text-transform:uppercase;letter-spacing:.06em}
+td{padding:8px 10px;border-bottom:1px solid rgba(48,54,61,.4);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+/* Inline editable cells */
+td.editable input{background:var(--surface2);border:1px solid var(--blue);border-radius:4px;color:var(--text);font-family:'DM Mono',monospace;font-size:0.82rem;padding:3px 6px;width:70px;outline:none}
+td.editable input:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(88,166,255,.2)}
+td.editable select{background:var(--surface2);border:1px solid var(--blue);border-radius:4px;color:var(--text);font-family:'DM Mono',monospace;font-size:0.82rem;padding:3px 6px;outline:none}
+.badge{display:inline-flex;padding:2px 7px;border-radius:20px;font-size:0.72rem;font-weight:500}
+.bg{background:rgba(63,185,80,.15);color:var(--green)}
+.bo{background:rgba(240,136,62,.15);color:var(--orange)}
+.br{background:rgba(248,81,73,.15);color:var(--red)}
+.bb{background:rgba(88,166,255,.15);color:var(--blue)}
+.bx{background:var(--surface2);color:var(--text2)}
+.pb{height:7px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:8px}
+.pf{height:100%;border-radius:4px;transition:width .4s}
+.wn{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.wn-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.wn-btn:hover{border-color:var(--blue);color:var(--blue)}
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-dn{text-align:center;font-size:0.72rem;color:var(--text2);padding:5px 0}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:0.8rem;cursor:pointer;flex-direction:column;gap:2px;transition:all .15s}
+.cal-day:hover:not(.empty):not(.weekend){background:var(--surface2)}
+.empty,.weekend{cursor:default}
+.weekend{color:var(--text2)}
+.cal-today{background:rgba(88,166,255,.15);color:var(--blue);font-weight:600}
+.cal-vac{background:rgba(248,81,73,.15);color:var(--red)}
+.cal-ot{background:rgba(240,136,62,.15);color:var(--orange)}
+.cal-worked{background:rgba(63,185,80,.08);color:var(--green)}
+.cdot{width:4px;height:4px;border-radius:50%;background:currentColor}
+.fg{display:flex;flex-direction:column;gap:14px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrp{margin-bottom:14px}
+.flbl{display:block;font-size:0.8rem;color:var(--text2);margin-bottom:5px}
+.finp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 11px;color:var(--text);font-family:'DM Mono',monospace;font-size:0.87rem;transition:border-color .2s}
+.finp:focus{outline:none;border-color:var(--blue)}
+.tab{display:none}
+.tab.active{display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:0.75rem;color:var(--text2);margin-top:10px}
+.li{display:flex;align-items:center;gap:5px}
+.ld{width:10px;height:10px;border-radius:3px}
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center}
+.modal-ov.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;width:100%;max-width:440px;margin:16px}
+.modal-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:18px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:11px 18px;font-size:0.83rem;z-index:1000;transform:translateY(80px);opacity:0;transition:all .3s;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:3px solid var(--green)}
+.toast.info{border-left:3px solid var(--blue)}
+hr.div{border:none;border-top:1px solid var(--border);margin:14px 0}
+.gap{margin-top:16px}
+.fb{display:flex;justify-content:space-between;align-items:center}
+.cg{color:var(--green)}.co{color:var(--orange)}.cr{color:var(--red)}.cb{color:var(--blue)}.cx{color:var(--text2)}
+.edit-hint{font-size:0.74rem;color:var(--text2);margin-top:8px}
+.sched-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.sched-row:last-child{border-bottom:none}
+.sched-day{width:105px;flex-shrink:0;padding-top:4px}
+.sched-toggle{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:0.85rem;font-weight:500}
+.sched-toggle input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);cursor:pointer}
+.sched-slots{flex:1;display:flex;flex-direction:column;gap:7px}
+.sched-slot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sched-lbl{font-size:0.72rem;color:var(--text2);width:72px;flex-shrink:0}
+.sched-inp{width:88px !important;padding:5px 8px !important;font-size:0.8rem !important}
+.sched-arrow{color:var(--text2);font-size:0.8rem}
+.sched-tot{width:50px;flex-shrink:0;font-size:0.88rem;font-weight:500;color:var(--green);text-align:right;padding-top:4px}
+.sched-note{font-size:0.76rem;color:var(--text2);margin-top:10px;line-height:1.6;padding:8px 12px;background:rgba(88,166,255,.06);border-radius:6px;border-left:3px solid var(--blue)}
+
+@media(max-width:768px){
+  .g4{grid-template-columns:1fr 1fr}
+  .g3,.g2{grid-template-columns:1fr}
+  .punch-time{font-size:2.4rem}
+  .btn{padding:5px 10px;font-size:0.76rem}
+  .main{padding:12px}
+  th{padding:4px 4px;font-size:0.63rem;letter-spacing:0}
+  td{padding:5px 4px;font-size:0.75rem}
+  .stat-val{font-size:1.3rem}
+  .clock-live{display:none}
+  .logo-breizh{font-size:1.05rem}
+  .logo-gest{font-size:0.78rem}
+  .edit-hint{font-size:0.68rem}
+  .wk-summary{grid-template-columns:1fr 1fr !important}
+  .wk-summary .card:last-child{grid-column:1/-1}
+  .sched-row{flex-wrap:wrap;gap:8px}
+  .sched-day{width:100%}
+  .sched-slots{width:100%}
+  .sched-lbl{width:72px}
+}
+
+.period-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:0.82rem;transition:all .2s}
+.period-btn:has(input:checked){border-color:var(--blue);background:rgba(88,166,255,.1);color:var(--blue)}
+.ep-section{margin-bottom:4px}
+/* Table scrollable sur mobile */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+.table-wrap table{min-width:580px}
+/* Jours fériés */
+.cal-ferie{background:rgba(188,140,255,.18);color:var(--purple);font-weight:600}
+.badge-p{background:rgba(188,140,255,.15);color:var(--purple)}
+/* Fix week summary mobile : 3 cartes en colonne */
+@media(max-width:600px){
+  .wk-summary{grid-template-columns:1fr !important}
+  .wk-summary .card:last-child{grid-column:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <span class="logo-breizh">Breizh</span>
+    <span class="logo-sep">|</span>
+    <span class="logo-gest">GesTime</span>
+  </div>
+  <div class="clock-live" id="liveClock">--:--:--</div>
+  <div class="header-btns">
+    <button class="btn btn-primary" onclick="openExportModal()">📊 Exporter</button>
+    <button class="btn btn-ghost" onclick="showInstallHelp()" title="Ajouter à l'écran d'accueil" id="installBtn">📱</button>
+    <button class="btn btn-ghost" onclick="exportData()" title="Sauvegarder données JSON">💾</button>
+    <label class="btn btn-ghost" style="cursor:pointer" title="Restaurer données JSON">⬆<input type="file" accept=".json" style="display:none" onchange="importData(event)"></label>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('pointage')">⏱ Pointage</button>
+  <button class="nav-btn" onclick="switchTab('semaine')">📋 Semaine</button>
+  <button class="nav-btn" onclick="switchTab('planning')">📅 Planning</button>
+  <button class="nav-btn" onclick="switchTab('conges')">🌴 Congés</button>
+  <button class="nav-btn" onclick="switchTab('stats')">📊 Statistiques</button>
+  <button class="nav-btn" onclick="switchTab('params')">⚙ Paramètres</button>
+</div>
+
+<div class="main">
+
+<!-- ===== POINTAGE ===== -->
+<div class="tab active" id="tab-pointage">
+  <div class="g2" style="align-items:start">
+    <div class="card">
+      <div class="punch-zone">
+        <div class="punch-time" id="punchClock">00:00:00</div>
+        <div class="punch-date" id="punchDate">—</div>
+        <button class="btn-punch in" id="punchBtn" onclick="punch()">
+          <span style="font-size:1.7rem" id="punchIcon">▶</span>
+          <span id="punchLbl">ENTRÉE</span>
+        </button>
+        <div style="margin-top:18px;font-size:0.8rem" class="cx" id="punchStatus">Appuyez pour pointer</div>
+      </div>
+    </div>
+    <div class="fg">
+      <div class="card">
+        <div class="card-title">Aujourd'hui</div>
+        <div class="g2" style="gap:10px">
+          <div><div class="stat-val cg" id="todayW">0h00</div><div class="stat-lbl">Heures trav.</div></div>
+          <div><div class="stat-val co" id="todayOT">0h00</div><div class="stat-lbl">Heures supp.</div></div>
+        </div>
+        <div class="pb" style="margin-top:10px"><div class="pf" id="todayProg" style="width:0%;background:var(--green)"></div></div>
+        <div style="font-size:0.73rem;margin-top:4px" class="cx" id="todayProgLbl">0h / 8h</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pointages du jour</div>
+        <div id="todayPunches"><div class="cx" style="font-size:0.83rem;text-align:center;padding:18px 0">Aucun pointage</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card gap">
+    <div class="fb"><div class="card-title" style="margin:0">Cette semaine</div><div class="cx" style="font-size:0.8rem" id="weekRangeLbl"></div></div>
+    <div class="g4" style="margin-top:14px">
+      <div><div class="stat-val cg" id="wkW">0h00</div><div class="stat-lbl">Heures trav.</div></div>
+      <div><div class="stat-val co" id="wkOT">0h00</div><div class="stat-lbl">Heures supp.</div></div>
+      <div><div class="stat-val cb" id="wkDays">0/5</div><div class="stat-lbl">Jours trav.</div></div>
+      <div><div class="stat-val cr" id="wkMiss">0h00</div><div class="stat-lbl">Manquantes</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SEMAINE ===== -->
+<div class="tab" id="tab-semaine">
+  <div class="wn">
+    <button class="wn-btn" onclick="chgWeek(-1)">←</button>
+    <div style="font-size:0.87rem" id="wkNavLbl">—</div>
+    <button class="wn-btn" onclick="chgWeek(1)">→</button>
+    <button class="btn btn-ghost" style="font-size:0.76rem;margin-left:auto" onclick="goWeek()">Aujourd'hui</button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Jour</th>
+          <th>Date</th>
+          <th>Entrée</th>
+          <th>Sortie</th>
+          <th>Pause</th>
+          <th>Durée</th>
+          <th>Statut</th>
+          <th>Supp.</th>
+          <th style="text-align:center">Modifier</th>
+        </tr>
+      </thead>
+      <tbody id="wkTable"></tbody>
+    </table>
+    </div><!-- table-wrap -->
+    <div class="edit-hint">✏️ Cliquez sur le crayon pour modifier les heures d'un jour · La corbeille efface la saisie manuelle</div>
+  </div>
+  <div class="g3 gap wk-summary">
+    <div class="card"><div class="card-title">Total semaine</div><div class="stat-val cg" id="wkTotH">0h00</div><div class="stat-lbl" id="wkTotLbl">0 jours</div></div>
+    <div class="card"><div class="card-title">Heures supp.</div><div class="stat-val co" id="wkTotOT">+0h00</div><div class="stat-lbl">Cette semaine</div></div>
+    <div class="card"><div class="card-title">Écart contrat</div><div class="stat-val" id="wkBal">0h00</div><div class="stat-lbl" id="wkBalLbl">équilibre</div></div>
+  </div>
+</div>
+
+<!-- ===== PLANNING ===== -->
+<div class="tab" id="tab-planning">
+  <div class="card">
+    <div class="cal-hdr">
+      <button class="wn-btn" onclick="chgCalM(-1)">←</button>
+      <div class="cal-title" id="calTitle">—</div>
+      <button class="wn-btn" onclick="chgCalM(1)">→</button>
+      <button class="btn btn-ghost" style="font-size:0.76rem;margin-left:auto" onclick="goCalNow()">Auj.</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="legend">
+      <div class="li"><div class="ld" style="background:var(--green);opacity:.5"></div>Travaillé</div>
+      <div class="li"><div class="ld" style="background:var(--orange);opacity:.5"></div>Heures supp.</div>
+      <div class="li"><div class="ld" style="background:var(--red);opacity:.5"></div>Congé</div>
+      <div class="li"><div class="ld" style="background:var(--blue);opacity:.5"></div>Aujourd'hui</div>
+      <div class="li"><div class="ld" style="background:var(--text2);opacity:.4"></div>Week-end</div>
+      <div class="li"><div class="ld" style="background:var(--purple);opacity:.5"></div>Jour férié</div>
+    </div>
+  </div>
+  <div class="g3 gap">
+    <div class="card"><div class="card-title">Jours trav.</div><div class="stat-val cg" id="mWD">0</div><div class="stat-lbl">Ce mois</div></div>
+    <div class="card"><div class="card-title">Heures supp.</div><div class="stat-val co" id="mOT">0h00</div><div class="stat-lbl">Ce mois</div></div>
+    <div class="card"><div class="card-title">Jours congé</div><div class="stat-val cr" id="mVac">0</div><div class="stat-lbl">Ce mois</div></div>
+  </div>
+</div>
+
+<!-- ===== CONGÉS ===== -->
+<div class="tab" id="tab-conges">
+  <div class="g2" style="align-items:start">
+    <div class="fg">
+      <div class="card">
+        <div class="card-title">Solde congés</div>
+        <div style="display:flex;gap:18px;align-items:center">
+          <div><div class="stat-val cg" id="vacRem">25</div><div class="stat-lbl">Jours restants</div></div>
+          <div style="flex:1">
+            <div class="fb" style="font-size:0.76rem;color:var(--text2)"><span id="vacUsed">0 pris</span><span id="vacTot">/ 25</span></div>
+            <div class="pb"><div class="pf" id="vacProg" style="width:0%;background:var(--red)"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ajouter des congés</div>
+        <div class="fgrp"><label class="flbl">Libellé</label><input class="finp" type="text" id="vLbl" placeholder="ex: Vacances d'été"></div>
+        <div class="fg2">
+          <div class="fgrp"><label class="flbl">Début</label><input class="finp" type="date" id="vStart"></div>
+          <div class="fgrp"><label class="flbl">Fin</label><input class="finp" type="date" id="vEnd"></div>
+        </div>
+        <button class="btn btn-primary" onclick="addVac()" style="width:100%;justify-content:center">Ajouter</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Congés planifiés</div>
+      <div id="vacList"><div class="cx" style="font-size:0.83rem;text-align:center;padding:18px 0">Aucun congé planifié</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STATISTIQUES ===== -->
+<div class="tab" id="tab-stats">
+  <div class="fb" style="margin-bottom:14px">
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem">Statistiques annuelles</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <label class="cx" style="font-size:0.8rem">Année :</label>
+      <select class="finp" id="sYear" style="width:auto;padding:5px 10px" onchange="renderStats()"></select>
+    </div>
+  </div>
+  <div class="g4">
+    <div class="card"><div class="card-title">Total supp.</div><div class="stat-val co" id="sTotOT">0h00</div><div class="stat-lbl">Cette année</div></div>
+    <div class="card"><div class="card-title">Jours trav.</div><div class="stat-val cg" id="sTotD">0</div><div class="stat-lbl">Cette année</div></div>
+    <div class="card"><div class="card-title">Jours congé</div><div class="stat-val cr" id="sTotV">0</div><div class="stat-lbl">Cette année</div></div>
+    <div class="card"><div class="card-title">Mois record</div><div class="stat-val cb" id="sBest">—</div><div class="stat-lbl">Max heures supp.</div></div>
+  </div>
+  <div class="card gap">
+    <div class="card-title">Heures supplémentaires par mois</div>
+    <div style="height:260px;position:relative"><canvas id="chOT"></canvas></div>
+  </div>
+  <div class="g2 gap">
+    <div class="card"><div class="card-title">Heures travaillées par mois</div><div style="height:230px;position:relative"><canvas id="chW"></canvas></div></div>
+    <div class="card"><div class="card-title">Cumul heures supp. annuel</div><div style="height:230px;position:relative"><canvas id="chCum"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ===== PARAMÈTRES ===== -->
+<div class="tab" id="tab-params">
+  <div class="g2" style="align-items:start;grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="card-title">Contrat de travail</div>
+      <div class="fgrp"><label class="flbl" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="pFeries" style="width:14px;height:14px;accent-color:var(--blue)"> Gérer les jours fériés français</label></div>
+      <div class="fgrp"><label class="flbl">Heures journalières (contrat)</label><input class="finp" type="number" id="pStdH" value="8" min="1" max="12" step="0.5"></div>
+      <div class="fgrp"><label class="flbl">Jours travaillés / semaine</label><input class="finp" type="number" id="pWorkD" value="5" min="1" max="6"></div>
+      <div class="fgrp"><label class="flbl">Jours de congé annuels</label><input class="finp" type="number" id="pVacD" value="25" min="0" max="50"></div>
+      <div class="fgrp"><label class="flbl">Nom / Prénom</label><input class="finp" type="text" id="pName" placeholder="Votre nom"></div>
+      <button class="btn btn-primary" onclick="saveParams()" style="width:100%;justify-content:center">Enregistrer</button>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <div class="card-title">Planning hebdomadaire</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <input type="checkbox" id="schedEnabled" onchange="toggleSched()" style="width:16px;height:16px;accent-color:var(--blue);cursor:pointer">
+        <label for="schedEnabled" style="font-size:0.85rem;cursor:pointer">Activer les horaires détaillés par jour <span class="cx">(remplace les heures journalières standard)</span></label>
+      </div>
+      <div id="schedTable" style="display:none">
+        <div id="schedBody"></div>
+        <div class="sched-note">💡 Les heures supplémentaires sont calculées par rapport à ces horaires. Les jours désactivés sont considérés non travaillés.</div>
+        <button class="btn btn-ghost" onclick="resetSched()" style="margin-top:12px;font-size:0.76rem">↺ Réinitialiser aux valeurs par défaut</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Données</div>
+      <div class="fg">
+        <button class="btn btn-ghost" onclick="exportData()" style="width:100%;justify-content:center">⬇ Exporter les données (JSON)</button>
+        <label class="btn btn-ghost" style="width:100%;justify-content:center;cursor:pointer">⬆ Importer des données (JSON)<input type="file" accept=".json" style="display:none" onchange="importData(event)"></label>
+        <hr class="div">
+        <button class="btn btn-danger" onclick="confirmReset()" style="width:100%;justify-content:center">⚠ Réinitialiser toutes les données</button>
+      </div>
+      <div style="margin-top:14px;font-size:0.76rem;line-height:1.7;color:var(--text2)">
+        💡 Exportez vos données en JSON pour les sauvegarder. Réimportez-les à tout moment pour retrouver votre historique.
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .main -->
+
+<!-- ===== MODAL EXPORT PÉRIODE ===== -->
+<div class="modal-ov" id="modalExport">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">📊 Exporter une période</div>
+
+    <div class="fgrp">
+      <label class="flbl">Type de période</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <label class="period-btn"><input type="radio" name="ptype" value="week" checked onchange="onPeriodChange()"> Semaine</label>
+        <label class="period-btn"><input type="radio" name="ptype" value="month" onchange="onPeriodChange()"> Mois</label>
+        <label class="period-btn"><input type="radio" name="ptype" value="year" onchange="onPeriodChange()"> Année</label>
+        <label class="period-btn"><input type="radio" name="ptype" value="custom" onchange="onPeriodChange()"> Personnalisé</label>
+      </div>
+    </div>
+
+    <!-- Semaine -->
+    <div id="ep-week" class="ep-section">
+      <div class="fgrp">
+        <label class="flbl">Semaine</label>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="wn-btn" onclick="epWeekOff--; epRefreshWeek()">←</button>
+          <span id="ep-week-lbl" style="font-size:0.85rem;flex:1;text-align:center">—</span>
+          <button class="wn-btn" onclick="epWeekOff++; epRefreshWeek()">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mois -->
+    <div id="ep-month" class="ep-section" style="display:none">
+      <div class="fg2">
+        <div class="fgrp">
+          <label class="flbl">Mois</label>
+          <select class="finp" id="ep-m">
+            <option value="0">Janvier</option><option value="1">Février</option><option value="2">Mars</option>
+            <option value="3">Avril</option><option value="4">Mai</option><option value="5">Juin</option>
+            <option value="6">Juillet</option><option value="7">Août</option><option value="8">Septembre</option>
+            <option value="9">Octobre</option><option value="10">Novembre</option><option value="11">Décembre</option>
+          </select>
+        </div>
+        <div class="fgrp">
+          <label class="flbl">Année</label>
+          <select class="finp" id="ep-my"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Année -->
+    <div id="ep-year" class="ep-section" style="display:none">
+      <div class="fgrp">
+        <label class="flbl">Année</label>
+        <select class="finp" id="ep-y" style="max-width:160px"></select>
+      </div>
+    </div>
+
+    <!-- Personnalisé -->
+    <div id="ep-custom" class="ep-section" style="display:none">
+      <div class="fg2">
+        <div class="fgrp"><label class="flbl">Du</label><input class="finp" type="date" id="ep-from"></div>
+        <div class="fgrp"><label class="flbl">Au</label><input class="finp" type="date" id="ep-to"></div>
+      </div>
+    </div>
+
+    <div class="fgrp" style="margin-top:4px">
+      <label class="flbl">Format d'export</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <label class="period-btn"><input type="radio" name="efmt" value="csv" checked> CSV <span class="cx">(Excel)</span></label>
+        <label class="period-btn"><input type="radio" name="efmt" value="print"> Impression <span class="cx">(PDF)</span></label>
+      </div>
+    </div>
+
+    <div id="ep-preview" style="font-size:0.78rem;color:var(--text2);padding:8px 12px;background:var(--surface2);border-radius:6px;margin-bottom:14px;display:none"></div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-ghost" onclick="closeModal('modalExport')" style="flex:1;justify-content:center">Annuler</button>
+      <button class="btn btn-primary" onclick="doExport()" style="flex:1;justify-content:center">📥 Exporter</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal édition journée -->
+<div class="modal-ov" id="modalEdit">
+  <div class="modal">
+    <div class="modal-title" id="editModalTitle">✏️ Modifier la journée</div>
+    <div style="font-size:0.8rem;color:var(--blue);margin-bottom:16px;padding:8px 12px;background:rgba(88,166,255,.08);border-radius:6px;border:1px solid rgba(88,166,255,.2)">
+      📅 <span id="editDayLabel">—</span>
+    </div>
+    <div class="fgrp"><label class="flbl">Date</label><input class="finp" type="date" id="eDt" readonly style="opacity:.6;cursor:not-allowed"></div>
+    <div class="fg2">
+      <div class="fgrp"><label class="flbl">Heure d'entrée</label><input class="finp" type="time" id="eIn"></div>
+      <div class="fgrp"><label class="flbl">Heure de sortie</label><input class="finp" type="time" id="eOut"></div>
+    </div>
+    <div class="fgrp"><label class="flbl">Pause (minutes)</label><input class="finp" type="number" id="eBreak" value="60" min="0" max="180" step="15"></div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-ghost" onclick="closeModal('modalEdit')" style="flex:1;justify-content:center">Annuler</button>
+      <button class="btn btn-danger" id="editDelBtn" onclick="delDayEntry()" style="padding:7px 12px" title="Effacer saisie manuelle">🗑</button>
+      <button class="btn btn-primary" onclick="saveEdit()" style="flex:1;justify-content:center">✅ Enregistrer</button>
+    </div>
+    <div style="font-size:0.74rem;color:var(--text2);margin-top:10px">La corbeille efface uniquement la saisie manuelle (remet les pointages d'origine).</div>
+  </div>
+</div>
+
+<!-- Modal install -->
+<div class="modal-ov" id="modalInstall">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-title">📱 Ajouter à l'écran d'accueil</div>
+    <div style="display:flex;flex-direction:column;gap:14px;font-size:0.83rem;line-height:1.7">
+
+      <div style="padding:12px 14px;background:rgba(227,179,65,.1);border-radius:8px;border:1px solid rgba(227,179,65,.3)">
+        <div style="font-weight:700;color:var(--yellow);margin-bottom:6px">⭐ Méthode recommandée — Netlify (gratuit)</div>
+        <div>Permet une vraie installation comme une appli.</div>
+        <div>1. Sur votre PC, allez sur <b style="color:var(--blue)">netlify.com/drop</b></div>
+        <div>2. Faites glisser le fichier <b>gestime.html</b> dans la page</div>
+        <div>3. Copiez le lien généré (ex: <i>amazing-123.netlify.app</i>)</div>
+        <div>4. Ouvrez ce lien dans Chrome sur votre Android</div>
+        <div>5. Menu <b>⋮</b> → <b>"Ajouter à l'écran d'accueil"</b> ✅</div>
+      </div>
+
+      <div style="padding:12px 14px;background:rgba(88,166,255,.08);border-radius:8px;border:1px solid rgba(88,166,255,.2)">
+        <div style="font-weight:700;color:var(--blue);margin-bottom:6px">🤖 Android — Fichier local (sans internet)</div>
+        <div>1. Copiez le fichier dans <b>Mes fichiers → Documents</b></div>
+        <div>2. Ouvrez-le avec <b>Chrome</b> (pas WhatsApp)</div>
+        <div>3. Menu <b>⋮</b> → <b>"Ajouter à l'écran d'accueil"</b></div>
+        <div style="font-size:0.76rem;color:var(--text2);margin-top:4px">⚠ Si l'option n'apparaît pas, utilisez la méthode Netlify ci-dessus.</div>
+      </div>
+
+      <div style="padding:12px 14px;background:rgba(63,185,80,.08);border-radius:8px;border:1px solid rgba(63,185,80,.2)">
+        <div style="font-weight:700;color:var(--green);margin-bottom:6px">🍎 iPhone / iPad (Safari)</div>
+        <div>1. Ouvrez le fichier ou le lien Netlify dans <b>Safari</b></div>
+        <div>2. Bouton partage <b>□↑</b> → <b>"Sur l'écran d'accueil"</b></div>
+        <div>3. Confirmez → icône Breizh sur votre bureau ✅</div>
+      </div>
+
+      <div style="font-size:0.75rem;color:var(--text2);padding:8px 12px;background:var(--surface2);border-radius:6px">
+        💡 Vos données sont sauvegardées automatiquement dans le navigateur. Utilisez <b>Export JSON</b> pour les sauvegarder si vous changez de navigateur.
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="closeModal('modalInstall')" style="width:100%;justify-content:center;margin-top:16px">Compris !</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =========== DATA ===========
+const DEFAULT_SCHED = {
+  1:{active:true, s:'08:00', be:'12:00', bs:'13:30', e:'17:30'},
+  2:{active:true, s:'08:00', be:'12:00', bs:'13:30', e:'17:30'},
+  3:{active:true, s:'08:00', be:'12:00', bs:'13:30', e:'17:30'},
+  4:{active:true, s:'08:00', be:'12:00', bs:'13:30', e:'17:30'},
+  5:{active:true, s:'08:00', be:'12:00', bs:'13:00', e:'16:00'}
+};
+let D = {
+  settings:{ stdH:8, workD:5, vacD:25, name:'', schedEnabled:false, feries:true, sched:JSON.parse(JSON.stringify(DEFAULT_SCHED)) },
+  punches:{},
+  manual:{},
+  vacations:[]
+};
+let calY, calM, wkOff=0, charts={};
+let editKey='';
+
+// =========== JOURS FÉRIÉS ===========
+function getEaster(y) {
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4;
+  const f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3);
+  const h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4;
+  const l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);
+  const mo=Math.floor((h+l-7*m+114)/31), day=((h+l-7*m+114)%31)+1;
+  return new Date(y,mo-1,day);
+}
+function addD(d,n){return new Date(d.getTime()+n*86400000);}
+function getFeries(y) {
+  if(!D.settings.feries) return [];
+  const e=getEaster(y);
+  return [
+    `${y}-01-01`,           // Jour de l'An
+    dk(addD(e,1)),           // Lundi de Pâques
+    `${y}-05-01`,           // Fête du Travail
+    `${y}-05-08`,           // Victoire 1945
+    dk(addD(e,39)),          // Ascension
+    dk(addD(e,50)),          // Lundi de Pentecôte
+    `${y}-07-14`,           // Fête Nationale
+    `${y}-08-15`,           // Assomption
+    `${y}-11-01`,           // Toussaint
+    `${y}-11-11`,           // Armistice
+    `${y}-12-25`,           // Noël
+  ];
+}
+function isFerie(key) {
+  if(!D.settings.feries) return false;
+  const y = parseInt(key.slice(0,4));
+  return getFeries(y).includes(key);
+}
+function getFerieLabel(key) {
+  const y=parseInt(key.slice(0,4)), e=getEaster(y);
+  const feries={};
+  feries[`${y}-01-01`]="Jour de l’An";
+  feries[dk(addD(e,1))]="Lundi de Pâques";
+  feries[`${y}-05-01`]="Fête du Travail";
+  feries[`${y}-05-08`]="Victoire 1945";
+  feries[dk(addD(e,39))]="Ascension";
+  feries[dk(addD(e,50))]="Lundi de Pentecôte";
+  feries[`${y}-07-14`]="Fête Nationale";
+  feries[`${y}-08-15`]="Assomption";
+  feries[`${y}-11-01`]="Toussaint";
+  feries[`${y}-11-11`]="Armistice";
+  feries[`${y}-12-25`]="Noël";
+  return feries[key]||"Jour férié";
+}
+// =========== STORAGE (localStorage + window.storage fallback) ===========
+async function save() {
+  const json = JSON.stringify(D);
+  try { localStorage.setItem('gt_data', json); } catch(e) {}
+  try { await window.storage.set('gt_data', json); } catch(e) {}
+}
+async function load() {
+  // localStorage en priorité (fonctionne standalone, Netlify, fichier local)
+  try {
+    const s = localStorage.getItem('gt_data');
+    if (s) { D = JSON.parse(s); return; }
+  } catch(e) {}
+  // Fallback window.storage (aperçu Claude.ai)
+  try {
+    const r = await window.storage.get('gt_data');
+    if (r && r.value) { D = JSON.parse(r.value); return; }
+  } catch(e) {}
+}
+
+// =========== INIT ===========
+async function init() {
+  await load();
+  const now = new Date();
+  calY = now.getFullYear(); calM = now.getMonth();
+  startClock();
+  updatePunchUI();
+  updateToday();
+  updateWeekBar();
+  renderWeekTable();
+  renderCal();
+  updateVacUI();
+  populateYears();
+  renderStats();
+  loadParams();
+}
+
+// =========== CLOCK ===========
+function startClock() {
+  function tick() {
+    const now = new Date();
+    const t = now.toTimeString().slice(0,8);
+    document.getElementById('liveClock').textContent = t;
+    document.getElementById('punchClock').textContent = t;
+    document.getElementById('punchDate').textContent = dateFr(now);
+    const wd = weekDates(wkOff);
+    document.getElementById('weekRangeLbl').textContent = ds(wd[0]) + ' — ' + ds(wd[4]);
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+// =========== PUNCH ===========
+function punch() {
+  const now = new Date();
+  const key = dk(now);
+  const t = now.toTimeString().slice(0,5);
+  if (!D.punches[key]) D.punches[key] = [];
+  const ps = D.punches[key];
+  const last = ps.length > 0 ? ps[ps.length-1].type : 'out';
+  const ntype = last === 'out' ? 'in' : 'out';
+  ps.push({type:ntype, time:t});
+  save();
+  updatePunchUI(); updateToday(); updateWeekBar(); renderWeekTable();
+  showToast(ntype==='in' ? `✅ Entrée : ${t}` : `🔴 Sortie : ${t}`, 'success');
+}
+
+function updatePunchUI() {
+  const key = dk(new Date());
+  const ps = D.punches[key]||[];
+  const last = ps.length>0 ? ps[ps.length-1].type : 'out';
+  const isIn = last === 'in';
+  const btn = document.getElementById('punchBtn');
+  btn.className = `btn-punch ${isIn?'out':'in'}`;
+  document.getElementById('punchIcon').textContent = isIn ? '⏸' : '▶';
+  document.getElementById('punchLbl').textContent = isIn ? 'SORTIE' : 'ENTRÉE';
+  const st = document.getElementById('punchStatus');
+  st.textContent = isIn ? '▪ En cours…' : 'Appuyez pour pointer';
+  st.style.color = isIn ? 'var(--green)' : 'var(--text2)';
+  const el = document.getElementById('todayPunches');
+  if (!ps.length) { el.innerHTML='<div class="cx" style="font-size:.83rem;text-align:center;padding:18px 0">Aucun pointage</div>'; return; }
+  let h = '<table><thead><tr><th>#</th><th>Type</th><th>Heure</th></tr></thead><tbody>';
+  ps.forEach((p,i) => {
+    h += `<tr><td class="cx">${i+1}</td><td><span class="badge ${p.type==='in'?'bg':'bo'}">${p.type==='in'?'▶ Entrée':'⏸ Sortie'}</span></td><td>${p.time}</td></tr>`;
+  });
+  h += '</tbody></table>';
+  el.innerHTML = h;
+}
+
+// =========== HOURS CALC ===========
+function workedMin(key) {
+  if (D.manual[key]) {
+    const m = D.manual[key];
+    if (m.in && m.out) return Math.max(0, tm(m.out)-tm(m.in)-(m.break||0));
+  }
+  const ps = D.punches[key]||[];
+  let tot=0, inT=null;
+  for (const p of ps) {
+    if (p.type==='in') { inT=tm(p.time); }
+    else if (inT!==null) { tot+=tm(p.time)-inT; inT=null; }
+  }
+  if (inT!==null && key===dk(new Date())) {
+    const n=new Date(); tot+=n.getHours()*60+n.getMinutes()-inT;
+  }
+  return Math.max(0, tot);
+}
+function schedMin(key) {
+  if (!D.settings.schedEnabled) return D.settings.stdH*60;
+  const d = new Date(key+'T12:00:00');
+  const dow = d.getDay(); // 0=Sun,1=Mon...
+  if (dow===0||dow===6) return 0;
+  const ds = D.settings.sched[dow];
+  if (!ds||!ds.active) return 0;
+  let total = 0;
+  if (ds.s && ds.be) total += tm(ds.be)-tm(ds.s);
+  if (ds.bs && ds.e) total += tm(ds.e)-tm(ds.bs);
+  return Math.max(0, total);
+}
+function otMin(key) {
+  if (isWE(key)||isVac(key)||isFerie(key)) return 0;
+  const sched = schedMin(key);
+  if (sched === 0) return 0;
+  return Math.max(0, workedMin(key)-sched);
+}
+function isVac(key) { return D.vacations.some(v=>key>=v.start&&key<=v.end); }
+function isWE(key) { const d=new Date(key+'T12:00:00'); return d.getDay()===0||d.getDay()===6; }
+
+function updateToday() {
+  const key = dk(new Date());
+  const w = workedMin(key), std = D.settings.stdH*60;
+  const ot = Math.max(0, w-std);
+  document.getElementById('todayW').textContent = fmt(w);
+  document.getElementById('todayOT').textContent = fmt(ot);
+  const p = document.getElementById('todayProg');
+  const pct = Math.min(100,(w/std)*100);
+  p.style.width = pct+'%';
+  p.style.background = w>=std?'var(--orange)':'var(--green)';
+  document.getElementById('todayProgLbl').textContent = fmt(w)+' / '+D.settings.stdH+'h';
+}
+
+function updateWeekBar() {
+  const dates = weekDates(0), std = D.settings.stdH*60;
+  let totW=0, totOT=0, days=0;
+  for (const d of dates) {
+    const k=dk(d); if(isWE(k)||isVac(k)) continue;
+    const w=workedMin(k); if(w>0){days++;totW+=w;} totOT+=otMin(k);
+  }
+  const miss = Math.max(0, D.settings.workD*std - totW);
+  document.getElementById('wkW').textContent = fmt(totW);
+  document.getElementById('wkOT').textContent = fmt(totOT);
+  document.getElementById('wkDays').textContent = days+'/5';
+  document.getElementById('wkMiss').textContent = fmt(miss);
+}
+
+// =========== WEEK TABLE + INLINE EDIT ===========
+function chgWeek(d) { wkOff+=d; renderWeekTable(); }
+function goWeek() { wkOff=0; renderWeekTable(); }
+
+function renderWeekTable() {
+  const dates = weekDates(wkOff);
+  const dn = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+  const today = dk(new Date());
+  const std = D.settings.stdH*60;
+  document.getElementById('wkNavLbl').textContent = `Semaine du ${ds(dates[0])} au ${ds(dates[4])}`;
+  let totW=0, totOT=0, wdays=0, html='';
+  for (let i=0;i<5;i++) {
+    const d=dates[i], k=dk(d), isT=k===today, vac=isVac(k);
+    const ps=D.punches[k]||[], man=D.manual[k];
+    let inT='',outT='',brk=0, hasPunches=ps.length>0;
+    if (man) {
+      inT=man.in||''; outT=man.out||''; brk=man.break||0;
+    } else if (hasPunches) {
+      const ins=ps.filter(p=>p.type==='in'), outs=ps.filter(p=>p.type==='out');
+      inT=ins.length>0?ins[0].time:''; outT=outs.length>0?outs[outs.length-1].time:'';
+    }
+    const w=workedMin(k), ot=otMin(k);
+    if(w>0){totW+=w;wdays++;} totOT+=ot;
+    const ferie=isFerie(k);
+    let st,sc;
+    if(vac){st='🌴 Congé';sc='br';}
+    else if(ferie){st='🎉 Férié';sc='badge-p';}
+    else if(w===0&&k<=today){st='—';sc='bx';}
+    else if(ot>0){st='⚡ Supp.';sc='bo';}
+    else if(w>=std){st='✅ OK';sc='bg';}
+    else if(w>0){st='⏳ Partiel';sc='bb';}
+    else{st='—';sc='bx';}
+    const hasManual = !!man;
+    const manTag = hasManual ? '<span class="badge bb" style="font-size:.65rem;margin-left:4px">M</span>' : '';
+    const rowBg = isT ? 'background:rgba(88,166,255,.05)' : '';
+    const inDisp = inT ? `<span class="cg">${inT}</span>` : '<span class="cx">—</span>';
+    const outDisp = outT ? `<span class="co">${outT}</span>` : '<span class="cx">—</span>';
+    const brkDisp = brk>0 ? `<span class="cx">${brk}min</span>` : '<span class="cx">—</span>';
+    const dayLabel = `${dn[i]} ${ds(d)}`;
+    const delBtn = hasManual
+      ? `<button class="btn-del" onclick="delDayEntry('${k}')" title="Effacer saisie manuelle">🗑</button>`
+      : `<button class="btn-del" style="opacity:.25;cursor:default">🗑</button>`;
+    html+=`<tr style="${rowBg}" id="row-${k}">
+      <td><b>${dn[i]}</b>${isT?' <span class="cx" style="font-size:.7rem">◀</span>':''}${manTag}</td>
+      <td class="cx">${ds(d)}</td>
+      <td>${inDisp}</td>
+      <td>${outDisp}</td>
+      <td>${brkDisp}</td>
+      <td>${w>0?fmt(w):'<span class="cx">—</span>'}</td>
+      <td><span class="badge ${sc}">${st}</span></td>
+      <td>${ot>0?`<span class="co">+${fmt(ot)}</span>`:'<span class="cx">—</span>'}</td>
+      <td style="text-align:center">
+        <div style="display:flex;gap:4px;justify-content:center">
+          <button class="btn-edit" onclick="openEdit('${k}','${dayLabel}')" title="Modifier">✏️</button>
+          ${delBtn}
+        </div>
+      </td>
+    </tr>`;
+  }
+  document.getElementById('wkTable').innerHTML = html;
+  const bal = totW - D.settings.workD*std;
+  const be = document.getElementById('wkBal');
+  be.textContent = (bal>=0?'+':'')+fmt(Math.abs(bal));
+  be.style.color = bal>=0?'var(--green)':'var(--red)';
+  document.getElementById('wkTotH').textContent = fmt(totW);
+  document.getElementById('wkTotLbl').textContent = wdays+' jour'+(wdays>1?'s':'')+' trav.';
+  document.getElementById('wkTotOT').textContent = (totOT>0?'+':'')+fmt(totOT);
+  const balLbl = bal>0 ? 'excédent ✅' : bal<0 ? 'déficit ⚠' : 'à l\'équilibre';
+  document.getElementById('wkBalLbl').textContent = balLbl;
+}
+
+// =========== EDIT DAY ===========
+function openEdit(key, label) {
+  editKey = key;
+  document.getElementById('eDt').value = key;
+  document.getElementById('editDayLabel').textContent = label;
+  // Pre-fill with existing data
+  const man = D.manual[key];
+  const ps = D.punches[key]||[];
+  if (man) {
+    document.getElementById('eIn').value = man.in||'';
+    document.getElementById('eOut').value = man.out||'';
+    document.getElementById('eBreak').value = man.break||60;
+  } else if (ps.length>0) {
+    const ins=ps.filter(p=>p.type==='in'), outs=ps.filter(p=>p.type==='out');
+    document.getElementById('eIn').value = ins.length>0?ins[0].time:'';
+    document.getElementById('eOut').value = outs.length>0?outs[outs.length-1].time:'';
+    document.getElementById('eBreak').value = 60;
+  } else {
+    document.getElementById('eIn').value = '';
+    document.getElementById('eOut').value = '';
+    document.getElementById('eBreak').value = 60;
+  }
+  document.getElementById('editDelBtn').style.opacity = D.manual[key] ? '1' : '0.3';
+  document.getElementById('editDelBtn').disabled = !D.manual[key];
+  document.getElementById('modalEdit').classList.add('open');
+}
+
+function saveEdit() {
+  const i=document.getElementById('eIn').value;
+  const o=document.getElementById('eOut').value;
+  const b=parseInt(document.getElementById('eBreak').value)||0;
+  if(!i||!o){showToast('Saisissez l\'heure d\'entrée et de sortie','info');return;}
+  if(tm(i)>=tm(o)){showToast('L\'heure de sortie doit être après l\'entrée','info');return;}
+  D.manual[editKey]={in:i,out:o,break:b};
+  save();
+  closeModal('modalEdit');
+  updateToday(); updateWeekBar(); renderWeekTable(); renderCal(); renderStats();
+  showToast('✅ Journée modifiée','success');
+}
+
+function delDayEntry(key) {
+  const k = key || editKey;
+  if (!D.manual[k]) return;
+  delete D.manual[k];
+  save();
+  closeModal('modalEdit');
+  updateToday(); updateWeekBar(); renderWeekTable(); renderCal(); renderStats();
+  showToast('🗑 Saisie manuelle effacée','info');
+}
+
+// =========== CALENDAR ===========
+function renderCal() {
+  const mn = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  document.getElementById('calTitle').textContent = mn[calM]+' '+calY;
+  const today = dk(new Date());
+  const first = new Date(calY,calM,1);
+  let sdow = first.getDay(); if(sdow===0)sdow=7;
+  const dim = new Date(calY,calM+1,0).getDate();
+  const dns = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  let html = dns.map(d=>`<div class="cal-dn">${d}</div>`).join('');
+  for(let i=1;i<sdow;i++) html+=`<div class="cal-day empty"></div>`;
+  let wd=0,otM2=0,vd=0;
+  for(let d=1;d<=dim;d++) {
+    const k=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dow=new Date(calY,calM,d).getDay(), we=dow===0||dow===6;
+    const vac=isVac(k), w=workedMin(k), ot=otMin(k), isT=k===today;
+    const ferie=isFerie(k);
+    let cls='cal-day';
+    if(isT) cls+=' cal-today';
+    else if(vac) cls+=' cal-vac';
+    else if(ferie) cls+=' cal-ferie';
+    else if(ot>0) cls+=' cal-ot';
+    else if(w>0) cls+=' cal-worked';
+    else if(we) cls+=' weekend';
+    if(!we&&!vac&&!ferie&&w>0) wd++;
+    otM2+=ot; if(vac&&!we) vd++;
+    const dot=(w>0||vac||ferie)?'<div class="cdot"></div>':'';
+    const ttip=vac?' : Congé':ferie?' : '+getFerieLabel(k):w>0?' : '+fmt(w):'';
+    html+=`<div class="${cls}" title="${k}${ttip}">${d}${dot}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+  document.getElementById('mWD').textContent = wd;
+  document.getElementById('mOT').textContent = fmt(otM2);
+  document.getElementById('mVac').textContent = vd;
+}
+function chgCalM(d) { calM+=d; if(calM>11){calM=0;calY++;} if(calM<0){calM=11;calY--;} renderCal(); }
+function goCalNow() { const n=new Date(); calY=n.getFullYear(); calM=n.getMonth(); renderCal(); }
+
+// =========== VACATIONS ===========
+function addVac() {
+  const lbl=document.getElementById('vLbl').value.trim()||'Congé';
+  const s=document.getElementById('vStart').value, e=document.getElementById('vEnd').value;
+  if(!s||!e){showToast('Saisissez les dates','info');return;}
+  if(s>e){showToast('Fin doit être après début','info');return;}
+  D.vacations.push({id:Date.now(),label:lbl,start:s,end:e});
+  document.getElementById('vLbl').value='';
+  document.getElementById('vStart').value='';
+  document.getElementById('vEnd').value='';
+  save(); updateVacUI(); renderCal(); showToast('✅ Congés ajoutés','success');
+}
+function delVac(id) { D.vacations=D.vacations.filter(v=>v.id!==id); save(); updateVacUI(); renderCal(); renderStats(); }
+function countWD(s,e) {
+  let c=0, cur=new Date(s+'T12:00:00'), end=new Date(e+'T12:00:00');
+  while(cur<=end){const d=cur.getDay();if(d!==0&&d!==6)c++;cur.setDate(cur.getDate()+1);}
+  return c;
+}
+function updateVacUI() {
+  const tot=D.settings.vacD, yr=new Date().getFullYear();
+  let used=0;
+  for(const v of D.vacations) {
+    if(v.start.startsWith(yr)) {
+      let cur=new Date(v.start+'T12:00:00'), end=new Date(v.end+'T12:00:00');
+      while(cur<=end){if(cur.getDay()!==0&&cur.getDay()!==6)used++;cur.setDate(cur.getDate()+1);}
+    }
+  }
+  const rem=Math.max(0,tot-used);
+  document.getElementById('vacRem').textContent=rem;
+  document.getElementById('vacUsed').textContent=used+' pris';
+  document.getElementById('vacTot').textContent='/ '+tot;
+  document.getElementById('vacProg').style.width=Math.min(100,(used/tot)*100)+'%';
+  const list=document.getElementById('vacList');
+  if(!D.vacations.length){list.innerHTML='<div class="cx" style="font-size:.83rem;text-align:center;padding:18px 0">Aucun congé planifié</div>';return;}
+  const sorted=[...D.vacations].sort((a,b)=>a.start.localeCompare(b.start));
+  let h='<div style="display:flex;flex-direction:column;gap:8px">';
+  const today=dk(new Date());
+  for(const v of sorted) {
+    const days=countWD(v.start,v.end), past=v.end<today;
+    h+=`<div style="display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--surface2);border-radius:6px;border:1px solid var(--border)">
+      <div style="flex:1"><div style="font-weight:500">${v.label}</div><div style="font-size:.75rem;margin-top:2px" class="cx">${dsf(v.start)} → ${dsf(v.end)} · <span class="cr">${days} jour${days>1?'s':''}</span></div></div>
+      <span class="badge ${past?'bx':'br'}">${past?'Passé':'Planifié'}</span>
+      <button onclick="delVac(${v.id})" style="background:none;border:none;cursor:pointer;font-size:.9rem;padding:4px" class="cx">✕</button>
+    </div>`;
+  }
+  h+='</div>';
+  list.innerHTML=h;
+}
+
+// =========== STATS ===========
+function populateYears() {
+  const sel=document.getElementById('sYear'), cur=new Date().getFullYear();
+  for(let y=cur;y>=cur-4;y--){const o=document.createElement('option');o.value=y;o.textContent=y;sel.appendChild(o);}
+}
+function renderStats() {
+  const yr=parseInt(document.getElementById('sYear').value);
+  const ml=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  const mfl=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  let totOT=0, totD=0;
+  const otM=new Array(12).fill(0), wM=new Array(12).fill(0), cum=new Array(12).fill(0);
+  for(let m=0;m<12;m++) {
+    const dim=new Date(yr,m+1,0).getDate();
+    for(let d=1;d<=dim;d++){
+      const k=`${yr}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      if(isWE(k)||isVac(k)) continue;
+      const w=workedMin(k), ot=otMin(k);
+      if(w>0) totD++;
+      otM[m]+=ot; wM[m]+=w;
+    }
+    totOT+=otM[m];
+  }
+  let c=0; for(let m=0;m<12;m++){c+=otM[m];cum[m]=c;}
+  let vacY=0; for(const v of D.vacations){if(v.start.startsWith(yr))vacY+=countWD(v.start,v.end);}
+  const maxOT=Math.max(...otM), bm=otM.indexOf(maxOT);
+  document.getElementById('sTotOT').textContent=fmt(totOT);
+  document.getElementById('sTotD').textContent=totD;
+  document.getElementById('sTotV').textContent=vacY;
+  document.getElementById('sBest').textContent=maxOT>0?mfl[bm]:'—';
+  const co={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1c2230',borderColor:'#30363d',borderWidth:1,titleColor:'#e6edf3',bodyColor:'#8b949e'}},scales:{x:{grid:{color:'#30363d30'},ticks:{color:'#8b949e',font:{family:'DM Mono'}}},y:{grid:{color:'#30363d30'},ticks:{color:'#8b949e',font:{family:'DM Mono'}}}}};
+  if(charts.ot){charts.ot.destroy();}
+  charts.ot=new Chart(document.getElementById('chOT'),{type:'bar',data:{labels:ml,datasets:[{label:'h supp.',data:otM.map(v=>+(v/60).toFixed(2)),backgroundColor:otM.map(v=>v>0?'rgba(240,136,62,.7)':'rgba(48,54,61,.5)'),borderColor:otM.map(v=>v>0?'#f0883e':'#30363d'),borderWidth:1,borderRadius:4}]},options:{...co,scales:{...co.scales,y:{...co.scales.y,ticks:{...co.scales.y.ticks,callback:v=>v+'h'}}}}});
+  if(charts.w){charts.w.destroy();}
+  charts.w=new Chart(document.getElementById('chW'),{type:'bar',data:{labels:ml,datasets:[{label:'h trav.',data:wM.map(v=>+(v/60).toFixed(1)),backgroundColor:'rgba(63,185,80,.5)',borderColor:'#3fb950',borderWidth:1,borderRadius:4}]},options:{...co,scales:{...co.scales,y:{...co.scales.y,ticks:{...co.scales.y.ticks,callback:v=>v+'h'}}}}});
+  if(charts.cum){charts.cum.destroy();}
+  charts.cum=new Chart(document.getElementById('chCum'),{type:'line',data:{labels:ml,datasets:[{label:'Cumul',data:cum.map(v=>+(v/60).toFixed(1)),borderColor:'#58a6ff',backgroundColor:'rgba(88,166,255,.1)',fill:true,tension:.4,pointBackgroundColor:'#58a6ff',pointRadius:4}]},options:{...co,scales:{...co.scales,y:{...co.scales.y,ticks:{...co.scales.y.ticks,callback:v=>v+'h'}}}}});
+}
+
+// =========== PARAMS ===========
+function loadParams() {
+  document.getElementById('pStdH').value=D.settings.stdH;
+  document.getElementById('pWorkD').value=D.settings.workD;
+  document.getElementById('pVacD').value=D.settings.vacD;
+  document.getElementById('pName').value=D.settings.name||'';
+  document.getElementById('pFeries').checked=(D.settings.feries !== false);
+  document.getElementById('schedEnabled').checked=D.settings.schedEnabled||false;
+  if(!D.settings.sched) D.settings.sched=JSON.parse(JSON.stringify(DEFAULT_SCHED));
+  renderSchedTable();
+  toggleSched();
+}
+function saveParams() {
+  D.settings.stdH=parseFloat(document.getElementById('pStdH').value)||8;
+  D.settings.workD=parseInt(document.getElementById('pWorkD').value)||5;
+  D.settings.vacD=parseInt(document.getElementById('pVacD').value)||25;
+  D.settings.name=document.getElementById('pName').value;
+  D.settings.feries=document.getElementById('pFeries').checked;
+  D.settings.schedEnabled=document.getElementById('schedEnabled').checked;
+  // Save schedule from inputs
+  const days=[1,2,3,4,5];
+  days.forEach(dow=>{
+    D.settings.sched[dow]={
+      active:document.getElementById('sc_act_'+dow).checked,
+      s:document.getElementById('sc_s_'+dow).value,
+      be:document.getElementById('sc_be_'+dow).value,
+      bs:document.getElementById('sc_bs_'+dow).value,
+      e:document.getElementById('sc_e_'+dow).value
+    };
+  });
+  save(); updateToday(); updateWeekBar(); renderWeekTable(); renderCal(); updateVacUI(); renderStats();
+  showToast('✅ Paramètres enregistrés','success');
+}
+
+function toggleSched() {
+  const en=document.getElementById('schedEnabled').checked;
+  document.getElementById('schedTable').style.display=en?'block':'none';
+  document.getElementById('pStdH').closest('.fgrp').style.opacity=en?'0.4':'1';
+  document.getElementById('pWorkD').closest('.fgrp').style.opacity=en?'0.4':'1';
+}
+
+function renderSchedTable() {
+  const dn=['','Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+  if(!D.settings.sched) D.settings.sched=JSON.parse(JSON.stringify(DEFAULT_SCHED));
+  let h='';
+  for(let dow=1;dow<=5;dow++){
+    const ds=D.settings.sched[dow]||DEFAULT_SCHED[dow];
+    const tot = ds.active&&ds.s&&ds.be&&ds.bs&&ds.e
+      ? Math.max(0,(tm(ds.be)-tm(ds.s))+(tm(ds.e)-tm(ds.bs))) : 0;
+    h+=`<div class="sched-row" id="sched-row-${dow}">
+      <div class="sched-day">
+        <label class="sched-toggle">
+          <input type="checkbox" id="sc_act_${dow}" ${ds.active?'checked':''} onchange="updateSchedRow(${dow})">
+          <span>${dn[dow]}</span>
+        </label>
+      </div>
+      <div class="sched-slots" id="sched-slots-${dow}" style="${ds.active?'':'opacity:.35;pointer-events:none'}">
+        <div class="sched-slot">
+          <span class="sched-lbl">Matin</span>
+          <input type="time" class="finp sched-inp" id="sc_s_${dow}" value="${ds.s||'08:00'}" onchange="updateSchedTot(${dow})">
+          <span class="sched-arrow">→</span>
+          <input type="time" class="finp sched-inp" id="sc_be_${dow}" value="${ds.be||'12:00'}" onchange="updateSchedTot(${dow})">
+        </div>
+        <div class="sched-slot">
+          <span class="sched-lbl">Après-midi</span>
+          <input type="time" class="finp sched-inp" id="sc_bs_${dow}" value="${ds.bs||'13:30'}" onchange="updateSchedTot(${dow})">
+          <span class="sched-arrow">→</span>
+          <input type="time" class="finp sched-inp" id="sc_e_${dow}" value="${ds.e||'17:30'}" onchange="updateSchedTot(${dow})">
+        </div>
+      </div>
+      <div class="sched-tot" id="sched-tot-${dow}">${tot>0?fmt(tot):'—'}</div>
+    </div>`;
+  }
+  document.getElementById('schedBody').innerHTML=h;
+}
+
+function updateSchedRow(dow) {
+  const active=document.getElementById('sc_act_'+dow).checked;
+  document.getElementById('sched-slots-'+dow).style.cssText=active?'':'opacity:.35;pointer-events:none';
+  updateSchedTot(dow);
+}
+
+function updateSchedTot(dow) {
+  const s=document.getElementById('sc_s_'+dow).value;
+  const be=document.getElementById('sc_be_'+dow).value;
+  const bs=document.getElementById('sc_bs_'+dow).value;
+  const e=document.getElementById('sc_e_'+dow).value;
+  const active=document.getElementById('sc_act_'+dow).checked;
+  const tot = active&&s&&be&&bs&&e ? Math.max(0,(tm(be)-tm(s))+(tm(e)-tm(bs))) : 0;
+  document.getElementById('sched-tot-'+dow).textContent=tot>0?fmt(tot):'—';
+}
+
+// =========== EXPORT / IMPORT ===========
+function exportData() {
+  const json=JSON.stringify(D,null,2);
+  const a=document.createElement('a');
+  a.href='data:application/json,'+encodeURIComponent(json);
+  a.download='breizh_gestime_'+dk(new Date())+'.json';
+  a.click();
+  showToast('✅ Exporté','success');
+}
+function importData(ev) {
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try {
+      const p=JSON.parse(e.target.result);
+      if(p.settings&&p.punches!==undefined){
+        D=p; save(); loadParams(); updatePunchUI(); updateToday(); updateWeekBar(); renderWeekTable(); renderCal(); updateVacUI(); renderStats();
+        showToast('✅ Données importées','success');
+      } else showToast('❌ Fichier invalide','info');
+    } catch { showToast('❌ Erreur lecture','info'); }
+  };
+  r.readAsText(f); ev.target.value='';
+}
+function confirmReset() {
+  if(confirm('Supprimer TOUTES les données ? Action irréversible.')){
+    D={settings:{stdH:8,workD:5,vacD:25,name:''},punches:{},manual:{},vacations:[]};
+    save(); loadParams(); updatePunchUI(); updateToday(); updateWeekBar(); renderWeekTable(); renderCal(); updateVacUI(); renderStats();
+    showToast('🗑 Réinitialisé','info');
+  }
+}
+
+function resetSched() {
+  if(confirm('Remettre les horaires par défaut ?')) {
+    D.settings.sched=JSON.parse(JSON.stringify(DEFAULT_SCHED));
+    renderSchedTable();
+    showToast('↺ Horaires réinitialisés','info');
+  }
+}
+
+// =========== TABS ===========
+const TABS=['pointage','semaine','planning','conges','stats','params'];
+function switchTab(n) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+n).classList.add('active');
+  document.querySelectorAll('.nav-btn')[TABS.indexOf(n)].classList.add('active');
+  if(n==='stats') renderStats();
+  if(n==='planning') renderCal();
+  if(n==='semaine') renderWeekTable();
+  if(n==='conges') updateVacUI();
+  if(n==='pointage'){updatePunchUI();updateToday();updateWeekBar();}
+}
+// =========== EXPORT PÉRIODE ===========
+let epWeekOff = 0;
+
+function openExportModal() {
+  epWeekOff = 0;
+  const now = new Date();
+  // Populate year selects
+  const yr = now.getFullYear();
+  ['ep-my','ep-y'].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = '';
+    for(let y=yr;y>=yr-5;y--){
+      const o=document.createElement('option');
+      o.value=y; o.textContent=y;
+      if(y===yr) o.selected=true;
+      sel.appendChild(o);
+    }
+  });
+  document.getElementById('ep-m').value = now.getMonth();
+  // Set default custom dates: 1st Jan to today
+  document.getElementById('ep-from').value = yr+'-01-01';
+  document.getElementById('ep-to').value = dk(now);
+  epRefreshWeek();
+  onPeriodChange();
+  document.getElementById('modalExport').classList.add('open');
+}
+
+function epRefreshWeek() {
+  const dates = weekDates(epWeekOff);
+  document.getElementById('ep-week-lbl').textContent = `${ds(dates[0])} → ${ds(dates[4])} / ${dates[0].getFullYear()}`;
+}
+
+function onPeriodChange() {
+  const t = document.querySelector('input[name=ptype]:checked').value;
+  ['week','month','year','custom'].forEach(s => {
+    document.getElementById('ep-'+s).style.display = s===t?'block':'none';
+  });
+  updateExportPreview();
+}
+
+function getExportRange() {
+  const t = document.querySelector('input[name=ptype]:checked').value;
+  if (t==='week') {
+    const dates = weekDates(epWeekOff);
+    return { from: dk(dates[0]), to: dk(dates[4]), label: `Semaine du ${ds(dates[0])} au ${ds(dates[4])} ${dates[0].getFullYear()}` };
+  }
+  if (t==='month') {
+    const m = parseInt(document.getElementById('ep-m').value);
+    const y = parseInt(document.getElementById('ep-my').value);
+    const last = new Date(y,m+1,0);
+    const from = `${y}-${String(m+1).padStart(2,'0')}-01`;
+    const to = dk(last);
+    const mn=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+    return { from, to, label: `${mn[m]} ${y}` };
+  }
+  if (t==='year') {
+    const y = parseInt(document.getElementById('ep-y').value);
+    return { from: `${y}-01-01`, to: `${y}-12-31`, label: `Année ${y}` };
+  }
+  // custom
+  const from = document.getElementById('ep-from').value;
+  const to = document.getElementById('ep-to').value;
+  return { from, to, label: `Du ${dsf(from)} au ${dsf(to)}` };
+}
+
+function updateExportPreview() {
+  try {
+    const {from,to,label} = getExportRange();
+    if (!from||!to) return;
+    const days = buildDayRows(from,to);
+    const worked = days.filter(d=>d.w>0).length;
+    const totW = days.reduce((a,d)=>a+d.w,0);
+    const totOT = days.reduce((a,d)=>a+d.ot,0);
+    const el = document.getElementById('ep-preview');
+    el.style.display='block';
+    el.innerHTML = `📅 <b>${label}</b> &nbsp;·&nbsp; ${worked} jours trav. &nbsp;·&nbsp; ${fmt(totW)} heures &nbsp;·&nbsp; <span style="color:var(--orange)">${fmt(totOT)} supp.</span>`;
+  } catch(e) {}
+}
+
+function buildDayRows(from, to) {
+  const rows = [];
+  const dn = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+  let cur = new Date(from+'T12:00:00');
+  const end = new Date(to+'T12:00:00');
+  while(cur <= end) {
+    const k = dk(cur);
+    const dow = cur.getDay();
+    const we = dow===0||dow===6;
+    const vac = isVac(k);
+    const ps = D.punches[k]||[];
+    const man = D.manual[k];
+    let inT='', outT='', brk=0;
+    if(man){ inT=man.in||''; outT=man.out||''; brk=man.break||0; }
+    else if(ps.length>0){
+      const ins=ps.filter(p=>p.type==='in'), outs=ps.filter(p=>p.type==='out');
+      inT=ins.length>0?ins[0].time:''; outT=outs.length>0?outs[outs.length-1].time:'';
+    }
+    const w=workedMin(k), ot=otMin(k);
+    const fer=isFerie(k);
+    let status = we?'Week-end':vac?'Congé':fer?'Férié':w===0?'—':ot>0?'Supp.':'OK';
+    rows.push({ date:k, day:dn[dow], inT, outT, brk, w, ot, status, we, vac });
+    cur.setDate(cur.getDate()+1);
+  }
+  return rows;
+}
+
+function doExport() {
+  const {from,to,label} = getExportRange();
+  if(!from||!to||from>to){ showToast('Dates invalides','info'); return; }
+  const fmt2 = document.querySelector('input[name=efmt]:checked').value;
+  if(fmt2==='csv') exportCSV(from,to,label);
+  else exportPrint(from,to,label);
+}
+
+function exportCSV(from,to,label) {
+  const rows = buildDayRows(from,to);
+  const BOM = '﻿';
+  let csv = BOM + 'Date;Jour;Entree;Sortie;Pause (min);Duree;Heures supp.;Statut\n';
+  let totW=0, totOT=0;
+  rows.forEach(r => {
+    csv += [
+      dsf(r.date), r.day, r.inT||'', r.outT||'',
+      r.brk||'', r.w>0?fmt(r.w):'', r.ot>0?fmt(r.ot):'', r.status
+    ].join(';')+'\n';
+    totW+=r.w; totOT+=r.ot;
+  });
+  csv += `\n;TOTAL;;;; ${fmt(totW)};${fmt(totOT)};`;
+  const name = D.settings.name ? D.settings.name+' — ' : '';
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = `Breizh_${name.replace(/ /g,'_')}${label.replace(/ /g,'_').replace(/\//g,'-')}.csv`;
+  a.click();
+  closeModal('modalExport');
+  showToast('✅ CSV exporté','success');
+}
+
+function exportPrint(from,to,label) {
+  const rows = buildDayRows(from,to);
+  const name = D.settings.name || '';
+  let totW=0, totOT=0, wDays=0;
+  let tbody='';
+  rows.forEach(r=>{
+    totW+=r.w; totOT+=r.ot;
+    if(!r.we&&!r.vac&&r.w>0) wDays++;
+    const rowStyle = r.we?'background:#f5f5f5;color:#999':r.vac?'background:#fff0f0':'';
+    tbody+=`<tr style="${rowStyle}">
+      <td>${dsf(r.date)}</td><td>${r.day}</td>
+      <td>${r.inT||'—'}</td><td>${r.outT||'—'}</td>
+      <td style="text-align:center">${r.brk?r.brk+'min':'—'}</td>
+      <td style="text-align:right;font-weight:500">${r.w>0?fmt(r.w):'—'}</td>
+      <td style="text-align:right;color:${r.ot>0?'#e07020':''}">${r.ot>0?'+'+fmt(r.ot):'—'}</td>
+      <td style="text-align:center">${r.status}</td>
+    </tr>`;
+  });
+  const html=`<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8">
+<title>Breizh GesTime — ${label}</title>
+<style>
+  body{font-family:'Segoe UI',Arial,sans-serif;font-size:11px;color:#1a1a1a;margin:20px}
+  h1{font-size:16px;margin-bottom:2px;color:#1a1a1a}
+  h2{font-size:12px;font-weight:normal;color:#666;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th{background:#1a1f2e;color:#fff;padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+  td{padding:6px 10px;border-bottom:1px solid #e5e5e5}
+  tfoot td{border-top:2px solid #1a1f2e;font-weight:700;background:#f0f4ff}
+  .summary{display:flex;gap:24px;margin-bottom:16px;padding:12px 16px;background:#f8f9ff;border:1px solid #dde;border-radius:6px}
+  .sum-item .val{font-size:18px;font-weight:700;color:#1a1f2e}
+  .sum-item .lbl{font-size:10px;color:#666;margin-top:2px}
+  .sum-item .val.ot{color:#e07020}
+  @media print{body{margin:10px}button{display:none}}
+</style>
+</head><body>
+<div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px">
+  <div>
+    <h1>Breizh GesTime &nbsp;—&nbsp; ${label}</h1>
+    <h2>${name?'Employé : '+name+'&nbsp;&nbsp;·&nbsp;&nbsp;':''}Période : ${dsf(from)} → ${dsf(to)}</h2>
+  </div>
+  <div style="font-size:10px;color:#999">Généré le ${dsf(dk(new Date()))}</div>
+</div>
+<div class="summary">
+  <div class="sum-item"><div class="val">${wDays}</div><div class="lbl">Jours travaillés</div></div>
+  <div class="sum-item"><div class="val">${fmt(totW)}</div><div class="lbl">Heures totales</div></div>
+  <div class="sum-item"><div class="val ot">${fmt(totOT)}</div><div class="lbl">Heures supp.</div></div>
+  <div class="sum-item"><div class="val" style="color:${totW>totOT?'#2a7a3a':'#cc3333'}">${totW>=totOT?'+':''}${fmt(totW-totOT)}</div><div class="lbl">Écart contrat</div></div>
+</div>
+<table>
+  <thead><tr><th>Date</th><th>Jour</th><th>Entrée</th><th>Sortie</th><th>Pause</th><th style="text-align:right">Durée</th><th style="text-align:right">Supp.</th><th style="text-align:center">Statut</th></tr></thead>
+  <tbody>${tbody}</tbody>
+  <tfoot><tr><td colspan="5"><b>TOTAL</b></td><td style="text-align:right">${fmt(totW)}</td><td style="text-align:right;color:#e07020">+${fmt(totOT)}</td><td></td></tr></tfoot>
+</table>
+<script>window.onload=function(){window.print()}<\/script>
+</body></html>`;
+  const w=window.open('','_blank');
+  w.document.write(html);
+  w.document.close();
+  closeModal('modalExport');
+}
+
+// Update preview when month/year/dates change
+document.addEventListener('change', function(e){
+  if(['ep-m','ep-my','ep-y','ep-from','ep-to'].includes(e.target.id)) updateExportPreview();
+});
+
+function showInstallHelp() {
+  // Try native install prompt first
+  if(window._installPrompt) {
+    window._installPrompt.prompt();
+    window._installPrompt.userChoice.then(()=>{ window._installPrompt=null; });
+  } else {
+    document.getElementById('modalInstall').classList.add('open');
+  }
+}
+// Capture install prompt (Android Chrome)
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  window._installPrompt = e;
+  document.getElementById("installBtn").style.background="rgba(88,166,255,.15)";
+  document.getElementById("installBtn").style.borderColor="var(--blue)";
+  document.getElementById("installBtn").title="Installer l'application";
+});
+window.addEventListener('appinstalled', () => {
+  showToast('✅ Application installée !','success');
+  window._installPrompt = null;
+});
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// =========== HELPERS ===========
+function dk(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function tm(t){const[h,m]=t.split(':').map(Number);return h*60+m;}
+function fmt(min){if(min<0)min=0;return `${Math.floor(min/60)}h${String(Math.floor(min%60)).padStart(2,'0')}`;}
+function ds(d){return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;}
+function dsf(s){const p=s.split('-');return `${p[2]}/${p[1]}/${p[0]}`;}
+function dateFr(d){const dn=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],mn=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];return `${dn[d.getDay()]} ${d.getDate()} ${mn[d.getMonth()]} ${d.getFullYear()}`;}
+function weekDates(off=0){
+  const n=new Date(),dow=n.getDay(),diff=dow===0?-6:1-dow;
+  const mon=new Date(n);mon.setDate(n.getDate()+diff+off*7);
+  return Array.from({length:5},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d;});
+}
+function showToast(msg,type='info'){const t=document.getElementById('toast');t.textContent=msg;t.className=`toast show ${type}`;setTimeout(()=>t.className='toast',3000);}
+
+document.getElementById('modalEdit').addEventListener('click',function(e){if(e.target===this)closeModal('modalEdit');});
+
+// =========== PWA MANIFEST ===========
+(function(){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="80" fill="#161b22"/>
+    <rect x="20" y="20" width="472" height="472" rx="70" fill="#1c2230"/>
+    <text x="256" y="200" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="180" fill="#58a6ff">B</text>
+    <text x="256" y="310" text-anchor="middle" font-family="Arial" font-weight="700" font-size="72" fill="#e6edf3">GesTime</text>
+    <rect x="80" y="330" width="352" height="4" rx="2" fill="#58a6ff" opacity=".4"/>
+    <text x="256" y="410" text-anchor="middle" font-family="Arial" font-size="48" fill="#8b949e">Breizh</text>
+  </svg>`;
+  const b64 = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  // Apple touch icon
+  const li = document.createElement('link');
+  li.rel='apple-touch-icon'; li.href=b64;
+  document.head.appendChild(li);
+  // Manifest
+  const manifest = {
+    name: 'Breizh GesTime',
+    short_name: 'GesTime',
+    description: 'Gestion des heures de travail',
+    start_url: window.location.href,
+    display: 'standalone',
+    background_color: '#0d1117',
+    theme_color: '#161b22',
+    orientation: 'portrait',
+    icons: [
+      {src: b64, sizes:'512x512', type:'image/svg+xml', purpose:'any maskable'}
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const lm = document.createElement('link');
+  lm.rel='manifest'; lm.href=url;
+  document.head.appendChild(lm);
+})();
+
+init();
+</script>
+</body>
+</html>
